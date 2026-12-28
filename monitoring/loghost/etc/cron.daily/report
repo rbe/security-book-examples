@@ -1,0 +1,12 @@
+#!/bin/sh
+# Daily report by mail: proves that the mail path works and names silent hosts
+silent=$(for dir in /var/log/remote/*/; do
+    [ -n "$(find "$dir" -type f -mmin -1440)" ] || basename "$dir"
+done)
+alarms=$(grep -c "^$(date -d yesterday +%F)" /var/log/alarm.log 2>/dev/null)
+/usr/sbin/sendmail jonas <<END
+Subject: Daily report from $(hostname)
+
+Alarms yesterday: ${alarms:-0}
+Hosts silent for 24 hours: ${silent:-none}
+END

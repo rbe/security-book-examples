@@ -1,0 +1,1 @@
+0 2 * * * root /usr/local/bin/pull-backup web && /usr/local/bin/copy-backup

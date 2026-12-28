@@ -1,0 +1,14 @@
+#!/bin/bash
+# Sends the disk report to the portal once a day.
+# Owner: Jonas. Token expires: 2027-06-30. Started by: send-report.timer
+set -euo pipefail
+
+url="${REPORT_URL:?is not set}"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+df -h --output=target,pcent > "$tmp/report"
+printf 'Authorization: Bearer %s\n' "$(cat "$CREDENTIALS_DIRECTORY/token")" > "$tmp/header"
+
+curl --fail --silent --show-error --max-time 30 \
+    -H "@$tmp/header" --data-binary "@$tmp/report" "$url"

@@ -1,0 +1,20 @@
+lan   = "vio0"
+guest = "vio1"
+dmz   = "vio2"
+web   = "10.10.30.10"
+
+table <blocked> persist { 10.10.20.0/24 }
+
+set block-policy drop
+set skip on lo
+
+block log all
+antispoof log quick for { $lan $guest $dmz }
+block in log quick from <blocked>
+
+pass in on $lan inet proto tcp from $lan:network to ($lan) port 22
+pass in inet proto icmp to self icmp-type echoreq
+pass in on $guest inet proto tcp from $guest:network to $web port 3000
+pass in on $lan inet proto tcp from $lan:network to $web port { 22 3000 }
+block in on $lan proto tcp to port 3000
+pass out inet proto tcp from any to any port 22

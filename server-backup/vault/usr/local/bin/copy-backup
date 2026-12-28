@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copies new versions to the second backup host, which only accepts additions
+set -eu
+. /root/offsite.env
+trap 'rc=$?; [ $rc -eq 0 ] || logger -s -t backup "FAILED copy to offsite"' EXIT
+
+restic copy --quiet --from-repo /srv/restic --from-password-file /root/restic-password
+logger -s -t backup "OK copy to offsite"

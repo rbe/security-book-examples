@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pulls the data of one host, stores a new version, deletes versions older than 90 days
+set -eu
+host=$1
+export RESTIC_REPOSITORY=/srv/restic RESTIC_PASSWORD_FILE=/root/restic-password
+trap 'rc=$?; [ $rc -eq 0 ] || logger -s -t backup "FAILED $host"' EXIT
+
+rsync -a --delete --numeric-ids "$host:/" "/srv/image/$host/"
+# An empty source is a mistake, not a backup
+find "/srv/image/$host" -type f | grep -q .
+report=$(restic backup --tag "$host" "/srv/image/$host")
+restic forget --quiet --tag "$host" --keep-within 90d --prune
+restic check --quiet --read-data-subset=5%
+logger -s -t backup "OK $host $(echo "$report" | sed -n 's|  *| |g; s|^Files: ||p')"

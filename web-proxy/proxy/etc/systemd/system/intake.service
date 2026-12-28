@@ -1,0 +1,12 @@
+[Service]
+User=receipts
+ExecStart=/usr/bin/python3 /usr/local/bin/intake.py
+ProtectSystem=strict
+ReadWritePaths=/srv/receipts
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

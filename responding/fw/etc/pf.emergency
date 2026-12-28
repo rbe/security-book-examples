@@ -1,0 +1,13 @@
+# /etc/pf.emergency on fw: nothing between the zones, only admin may reach loghost
+lan     = "vio0"
+logzone = "vio3"
+admin   = "10.10.10.10"
+loghost = "10.10.50.20"
+
+set block-policy drop
+set skip on lo
+
+block log all
+pass in  on $lan inet proto tcp from $admin to ($lan) port 22
+pass in  on $lan inet proto tcp from $admin to $loghost port 22
+pass out on $logzone inet proto tcp to $loghost port { 22 514 }

@@ -1,0 +1,2 @@
+parent vio0 vnetid 130 description "Lab Physics"
+inet 10.20.130.1 255.255.255.0

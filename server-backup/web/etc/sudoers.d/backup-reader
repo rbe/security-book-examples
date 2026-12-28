@@ -1,0 +1,2 @@
+Defaults:backup-reader env_keep += "SSH_ORIGINAL_COMMAND"
+backup-reader ALL=(root) NOPASSWD: /usr/bin/rrsync -ro /srv

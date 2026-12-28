@@ -1,0 +1,3 @@
+join "Office" wpakey "a-long-and-random-password"
+join "eduroam-guest"
+inet autoconf

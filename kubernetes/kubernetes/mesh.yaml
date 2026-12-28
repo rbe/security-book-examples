@@ -1,0 +1,23 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: only-with-certificate
+  namespace: mesh
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: pdf-only-accounting
+  namespace: mesh
+spec:
+  selector:
+    matchLabels:
+      app: pdf
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/mesh/sa/accounting"]

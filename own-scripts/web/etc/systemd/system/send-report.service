@@ -1,0 +1,12 @@
+[Unit]
+Description=Send the disk report to the portal
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/send-report
+Environment=REPORT_URL=https://portal.example/upload
+LoadCredential=token:/etc/send-report.token
+DynamicUser=yes
+ProtectHome=yes
+CapabilityBoundingSet=
+SystemCallFilter=@system-service

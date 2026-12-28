@@ -1,0 +1,3 @@
+LISTEN=10.10.10.41:8000
+BACKUP_DIR=/srv/offsite
+ARGS="--append-only --private-repos --htpasswd-file /etc/restic-rest-server/users.htpasswd --tls --tls-cert /etc/restic-rest-server/offsite.crt --tls-key /etc/restic-rest-server/offsite.key"

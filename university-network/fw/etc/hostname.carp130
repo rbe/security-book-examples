@@ -1,0 +1,1 @@
+inet 10.20.130.1 255.255.255.0 10.20.130.255 vhid 130 carpdev vlan130 pass SECRET advskew 0

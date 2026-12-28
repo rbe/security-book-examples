@@ -1,0 +1,18 @@
+issuer: https://login.lab.example
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+oauth2:
+  skipApprovalScreen: true
+staticClients:
+  - id: webproxy
+    name: Webproxy
+    secret: SECRET_1
+    redirectURIs: ['https://shop.lab.example/oauth2/callback']
+enablePasswordDB: true
+staticPasswords:
+  - email: mira@lab.example
+    username: mira
+    userID: "1001"
+    hash: "HASH"

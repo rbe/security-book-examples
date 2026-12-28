@@ -1,0 +1,3 @@
+# /etc/pf.institute.physics, in charge: Prof. Lind
+instrument = "10.20.130.10"
+pass out inet proto tcp from 10.20.140.0/24 to $instrument port 443   # (P1) evaluation, until 2027-03-31

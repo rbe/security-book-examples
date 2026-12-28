@@ -1,0 +1,42 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+packages: [nftables, unattended-upgrades]
+
+manage_etc_hosts: true
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: jonas
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA…YOUR-KEY… jonas@admin
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-rental.conf
+    content: |
+      PermitRootLogin no
+  - path: /etc/nftables.conf
+    permissions: "0755"
+    content: |
+      #!/usr/sbin/nft -f
+      flush ruleset
+      table inet host {
+        chain input {
+          type filter hook input priority filter; policy drop;
+          iif "lo" accept
+          ct state established,related accept
+          icmp type echo-request accept
+          icmpv6 type { echo-request, nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+          tcp dport 22 accept
+        }
+        chain output {
+          type filter hook output priority filter; policy accept;
+          ip daddr 169.254.169.254 meta skuid != 0 counter reject
+        }
+      }
+runcmd:
+  - systemctl enable --now nftables
+  - systemctl restart ssh

@@ -1,0 +1,17 @@
+[Unit]
+Description=Juice Shop
+
+[Container]
+Image=docker.io/bkimminich/juice-shop
+PublishPort=10.10.30.10:3000:3000
+DropCapability=all
+NoNewPrivileges=true
+PidsLimit=100
+PodmanArgs=--memory=512m
+# ReadOnly=true is missing: the application writes logs next to the program.
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

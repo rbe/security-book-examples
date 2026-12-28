@@ -1,0 +1,14 @@
+flush ruleset
+table inet fw {
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iif "lo" accept
+    ip saddr 10.10.10.10 ip daddr 10.10.10.1 tcp dport 22 accept
+    ip saddr 10.10.50.20 ct state established accept
+  }
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ip saddr 10.10.10.10 ip daddr 10.10.50.20 tcp dport 22 accept
+    ip saddr 10.10.50.20 ip daddr 10.10.10.10 tcp sport 22 ct state established accept
+  }
+}

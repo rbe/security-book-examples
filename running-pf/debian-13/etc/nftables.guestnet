@@ -1,0 +1,2 @@
+flush chain inet fw guestnet
+add rule inet fw guestnet ip daddr 10.10.30.10 tcp dport 443 accept
