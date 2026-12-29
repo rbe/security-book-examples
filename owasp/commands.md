@@ -41,6 +41,26 @@ Python, SQLite:
 safe:    []
 ```
 
+## A06: Insecure Design
+
+SQLite:
+
+```sql
+-- wrong: two steps, and a second click fits in between
+SELECT used FROM vouchers;
+UPDATE vouchers SET used = 1;
+
+-- right: one step that checks and acts
+UPDATE vouchers SET used = 1 WHERE used = 0;
+```
+
+Python, SQLite:
+
+```text
+wrong: redeemed twice in 191 of 200 runs
+right: redeemed twice in 0 of 200 runs
+```
+
 ## A10: Mishandling of Exceptional Conditions
 
 Python:
@@ -68,3 +88,7 @@ $ mkdir -m 777 report
 $ podman run --rm -v ./report:/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable \
     zap-baseline.py -t http://10.10.30.10:3000 -r report.html
 ```
+
+## Exercise: Juice Shop
+
+admin, Debian 13, Python, SQLite: [`voucher.py`](admin/voucher.py)
