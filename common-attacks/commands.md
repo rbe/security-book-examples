@@ -28,3 +28,25 @@ Hello Jonas
 $ ./greeting Jonas-from-the-planning-office
 *** stack smashing detected ***: terminated
 ```
+
+## Use after free
+
+C:
+
+```c
+char *role = malloc(16);
+strcpy(role, "guest");
+free(role);                          /* signed out, the memory is given back */
+
+char *note = malloc(16);
+strcpy(note, "admin");               /* a text that a stranger has typed in */
+
+printf("role: %s\n", role);          /* wrong: the old address */
+```
+
+Debian 13, GCC:
+
+```console
+$ ./role
+role: admin
+```

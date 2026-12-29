@@ -18,6 +18,13 @@ web, Debian 13, Bash:
 set -euo pipefail
 ```
 
+web, Debian 13:
+
+```console
+$ flock --nonblock ~/report.lock echo "second run"; echo $?
+1
+```
+
 ## Code from others
 
 web, Debian 13:
