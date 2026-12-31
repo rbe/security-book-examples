@@ -1,5 +1,15 @@
 # Backups That Nobody Can Delete
 
+## Fetch instead of deliver
+
+fw, OpenBSD 8.0, pf:
+
+```text
+vault = "10.10.10.40"
+
+pass in on $lan inet proto tcp from { $admin $vault } to $web port 22     # (3)
+```
+
 ## Creating the two computers
 
 Proxmox VE:
@@ -7,14 +17,14 @@ Proxmox VE:
 ```console
 # qm clone 900 213 --name vault --full
 # qm clone 900 214 --name offsite --full
-# qm start 213 && qm start 214
+# qm start 214
 ```
 
-vault/offsite, Debian 13:
+offsite, Debian 13:
 
 ```console
-vault# apt update && apt install restic
-offsite#   apt update && apt install restic restic-rest-server apache2-utils sudo
+offsite# apt update && apt install restic-rest-server sudo
+offsite# poweroff
 ```
 
 Proxmox VE:

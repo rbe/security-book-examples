@@ -59,7 +59,8 @@ pass in on $server inet proto tcp from $proxy to $database port 5432 # (11)
 
 # Between labs and from the remote access of the staff: possible
 # in principle, the target institute decides in stage 2
-pass in on { $informatics $vpn_staff } inet proto tcp to <labs>      # (12)
+pass in on $institutes inet proto tcp to <labs>                      # (12)
+pass in on $vpn_staff inet proto tcp to <labs>                       # (12)
 
 # The management zone may administer
 pass in on $management inet proto tcp to any port 22                 # (13)
@@ -105,33 +106,6 @@ Debian 13, nftables:
   chain physics { }
   chain informatics { }
 ```
-
-## Rules for a guest Wi-Fi
-
-fw, OpenBSD 8.0: [`/etc/hostname.vlan20`](fw/etc/hostname.vlan20)
-
-fw, OpenBSD 8.0, pf:
-
-```text
-guest  = "vlan20"
-table <internal> const { 10/8, 172.16/12, 192.168/16 }
-
-pass in on $guest inet proto { tcp udp } to ($guest) port 53
-pass in on $guest inet proto udp from any port 68 to any port 67
-block in log quick on $guest inet from any to <internal>
-pass in on $guest inet proto tcp to any port { 80 443 }
-pass in on $guest inet proto udp to any port 443
-```
-
-fw, OpenBSD 8.0, pf:
-
-```text
-pass in quick on $guest inet proto { tcp udp } to ($guest) port 53
-```
-
-## OpenBSD as a client and access point
-
-OpenBSD 8.0: [`/etc/hostname.iwx0`](openbsd-8-0/etc/hostname.iwx0)
 
 ## Two firewalls
 

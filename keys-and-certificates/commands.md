@@ -74,6 +74,17 @@ admin, Debian 13:
 $ curl --cacert lab-certificate.pem https://web.lab.example/
 ```
 
+## Certificates in the name system: DNSSEC and DANE
+
+Linux, macOS:
+
+```console
+$ dig +short MX office.example
+10 mail.hoster.example.
+$ dig +short DS office.example
+$ dig +short TLSA _25._tcp.mail.hoster.example
+```
+
 ## Client certificates: the visitor shows an ID too
 
 web, Debian 13, nginx:
@@ -167,7 +178,7 @@ $ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 
 $ openssl s_server -accept 8443 -key key.pem -cert certificate.pem -www
 ```
 
-admin, Debian 13:
+web, Debian 13:
 
 ```console
 $ curl https://web.lab.example:8443/

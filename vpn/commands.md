@@ -75,13 +75,54 @@ guest, Debian 13, WireGuard:
 # wg show
 ```
 
+## Names through the tunnel
+
+fw, OpenBSD 8.0, unbound:
+
+```text
+        interface: 10.10.40.1
+        access-control: 10.10.40.0/24 allow
+        local-data: "web.lab.example. IN A 10.10.30.10"
+```
+
+fw, OpenBSD 8.0, pf:
+
+```text
+pass in on wg0 inet proto { tcp udp } from 10.10.40.0/24 to 10.10.40.1 port 53 # (19)
+```
+
+fw, OpenBSD 8.0, unbound:
+
+```console
+# unbound-checkconf
+# pfctl -f /etc/pf.conf
+# rcctl enable unbound
+# rcctl restart unbound
+```
+
+guest, Debian 13:
+
+```console
+$ dig +short @10.10.40.1 web.lab.example
+10.10.30.10
+$ dig +short +time=2 +tries=1 @10.10.20.1 web.lab.example
+```
+
+Debian 13, nftables:
+
+```text
+    # (19)
+    iifname "wg0" ip saddr 10.10.40.0/24 ip daddr 10.10.40.1 meta l4proto { tcp, udp } th dport 53 accept
+```
+
 ## With WireGuard
 
 fw, OpenBSD 8.0, WireGuard:
 
 ```text
-wgpeer PUBLIC_KEY_BRANCH wgendpoint 198.51.100.7 51820 wgaip 10.10.41.2/32 wgaip 10.20.10.0/24 wgdescr "branch"
-!route add -inet 10.20.10.0/24 10.10.41.2
+inet alias 10.10.42.1 255.255.255.0
+wgpeer PUBLIC_KEY_BRANCH wgendpoint 198.51.100.7 51820 wgaip 10.10.42.2/32 wgaip 10.30.10.0/24 wgdescr "branch"
+!route add -inet 10.30.10.0/24 10.10.42.2
 ```
 
 ## With IPsec and iked

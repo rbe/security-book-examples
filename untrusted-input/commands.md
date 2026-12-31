@@ -1,14 +1,14 @@
 # Untrusted Input and Cookies
 
-## Databases: SQL and relatives
+## What you can do without the source code
 
-Python:
+admin, Debian 13:
 
-```python
-COLUMNS = {"name", "city", "sales"}
-if column not in COLUMNS:
-    raise ValueError("unknown column")
-db.execute(f"SELECT name FROM customers ORDER BY {column}")
+```console
+$ curl -sI http://10.10.30.10:3000
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
 ```
 
 ## Command line
@@ -31,15 +31,6 @@ Python:
 wrong:   10 plan.txt
          Hello from a stranger
 right:   wc: 'plan.txt; echo Hello from a stranger': No such file or directory
-```
-
-## Templates
-
-Python, Jinja2:
-
-```python
-Template("Hello " + text).render()                  # wrong: Hello 49
-Template("Hello {{ name }}").render(name=text)      # right: Hello {{ 7 * 7 }}
 ```
 
 ## Logs, emails, directories, spreadsheets
@@ -89,41 +80,13 @@ Python:
 https://shop.office.example/login?next=https://stranger.example
 ```
 
-## An address from the user
+## Exercise: Securing a page piece by piece
 
-Python:
-
-```python
-ALLOWED = {"logos.example.org"}
-target = urlsplit(text)
-if target.scheme != "https" or target.hostname not in ALLOWED:
-    raise ValueError("target not allowed")
-requests.get(f"https://{target.hostname}{target.path}", allow_redirects=False, timeout=5)
-```
-
-## A file name from the user
-
-Python:
-
-```python
-folder = Path("/srv/plans").resolve()
-target = (folder / name).resolve()        # resolves .. and links
-if not target.is_relative_to(folder):
-    raise ValueError("outside the folder")
-```
-
-## What you can do without the source code
-
-admin, Debian 13:
+Proxmox VE:
 
 ```console
-$ curl -sI http://10.10.30.10:3000
-HTTP/1.1 200 OK
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
+# qm snapshot 231 before-input
 ```
-
-## Exercise: Securing a page piece by piece
 
 admin, Debian 13, Python: [`testpage.py`](admin/testpage.py)
 

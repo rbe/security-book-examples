@@ -78,7 +78,7 @@ except TimeoutError:
 admin, Debian 13, Podman:
 
 ```console
-$ podman pull ghcr.io/zaproxy/zaproxy:stable
+$ podman images
 ```
 
 admin, Debian 13, Podman:
@@ -90,5 +90,11 @@ $ podman run --rm -v ./report:/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable \
 ```
 
 ## Exercise: Juice Shop
+
+Proxmox VE:
+
+```console
+# qm snapshot 231 before-owasp
+```
 
 admin, Debian 13, Python, SQLite: [`voucher.py`](admin/voucher.py)

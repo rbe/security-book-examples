@@ -1,12 +1,23 @@
 #!/bin/sh
-# Daily report by mail: proves that the mail path works and names silent hosts
+# Daily report by mail: proves that the mail path works and names what is missing
 silent=$(for dir in /var/log/remote/*/; do
     [ -n "$(find "$dir" -type f -mmin -1440)" ] || basename "$dir"
 done)
 alarms=$(grep -c "^$(date -d yesterday +%F)" /var/log/alarm.log 2>/dev/null)
+tonight=/var/log/remote/10.10.10.40/$(date +%F).log
+missing=$(for job in "web" "copy to offsite"; do
+    grep -q "backup: OK $job" "$tonight" 2>/dev/null || echo "$job,"
+done)
+
+used=$(df --output=pcent /var/log | tail -1 | tr -d ' %')
+[ "$used" -lt 80 ] || full="  <-- ALMOST FULL"
+[ ! -e /etc/keep-logs ] || kept="Deletion of old logs is STOPPED since $(date -r /etc/keep-logs +%F)"
 /usr/sbin/sendmail jonas <<END
 Subject: Daily report from $(hostname)
 
 Alarms yesterday: ${alarms:-0}
 Hosts silent for 24 hours: ${silent:-none}
+Backups missing tonight: ${missing:-none}
+Disk: $used percent used$full
+$kept
 END

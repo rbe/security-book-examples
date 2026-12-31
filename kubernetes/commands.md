@@ -13,6 +13,12 @@ Proxmox VE:
 
 ## Step 2: Download while there is internet
 
+cluster, Debian 13:
+
+```console
+# apt update && apt install ipset
+```
+
 cluster, Debian 13, K3s:
 
 ```console
@@ -100,6 +106,13 @@ cluster, Debian 13, K3s:
 
 ```text
 level=warning msg="Skipping network policy controller start, ipset unavailable: ipset utility not found"
+```
+
+cluster, Debian 13, K3s:
+
+```console
+# journalctl -u k3s | grep -i ipset
+# ipset --version
 ```
 
 ## Who is calling?

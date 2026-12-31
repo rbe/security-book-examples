@@ -129,6 +129,7 @@ office, Debian 13, Samba:
 office# net ads join -U joiner
 Using short domain name -- LAB
 Joined 'OFFICE' to dns domain 'ad.lab.example'
+office# systemctl enable winbind
 office# systemctl restart winbind
 office# pam-auth-update --enable winbind mkhomedir
 ```
@@ -175,6 +176,28 @@ accounts# install -d -m 700 /srv/domain
 accounts# samba-tool domain backup offline --targetdir=/srv/domain
 ...
 Backup succeeded.
+```
+
+## When the domain itself was taken over
+
+accounts, Debian 13, Samba:
+
+```console
+accounts# samba-tool user setpassword krbtgt --random-password
+accounts# samba-tool user show krbtgt --attributes=msDS-KeyVersionNumber
+...
+msDS-KeyVersionNumber: 2
+```
+
+accounts2, Debian 13, Samba:
+
+```console
+# samba-tool domain backup restore --backup-file=/root/samba-backup-DATE.tar.bz2 \
+    --targetdir=/var/lib/samba-new --newservername=accounts2 --host-ip=10.10.10.5
+# cp /var/lib/samba-new/etc/smb.conf /etc/samba/smb.conf
+# cp /var/lib/samba-new/private/krb5.conf /etc/krb5.conf
+# systemctl unmask samba-ad-dc
+# systemctl enable --now samba-ad-dc
 ```
 
 ## The two messages that matter

@@ -1,4 +1,4 @@
-# Workplaces, Email and Accounts
+# Workplaces, Phones and Shared Drives
 
 ## Measuring before
 
@@ -13,6 +13,16 @@ PS> Get-NetFirewallProfile | Format-Table Name,Enabled
 PS> net accounts
 ```
 
+Windows 11:
+
+```console
+PS> (Get-CimInstance Win32_OperatingSystem).Caption
+PS> $nt = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+PS> (Get-ItemProperty $nt).DisplayVersion
+PS> $policy = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+PS> (Get-ItemProperty $policy).InactivityTimeoutSecs
+```
+
 ## Working without administrator rights
 
 Windows 11:
@@ -22,6 +32,16 @@ PS> $pw = Read-Host -AsSecureString
 PS> New-LocalUser localadmin -Password $pw
 PS> Add-LocalGroupMember -SID S-1-5-32-544 -Member localadmin
 PS> Remove-LocalGroupMember -SID S-1-5-32-544 -Member mira
+```
+
+## The screen that locks itself
+
+Windows 11:
+
+```console
+PS> $policy = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+PS> Set-ItemProperty $policy -Name InactivityTimeoutSecs -Value 600 -Type DWord
+PS> Restart-Computer
 ```
 
 ## Checking the virus protection instead of believing it
@@ -102,38 +122,5 @@ $ fdesetup status
 $ dseditgroup -o checkmember -m mira admin
 $ sysadminctl -screenLock status
 $ softwareupdate --schedule
-```
-
-## Checking the sender: SPF, DKIM and DMARC
-
-DNS:
-
-```text
-office.example.                     TXT "v=spf1 include:_spf.hoster.example -all"
-s2026._domainkey.office.example.    TXT "v=DKIM1; k=rsa; p=MIIBIjANBgkq..."
-_dmarc.office.example.              TXT "v=DMARC1; p=none; rua=mailto:dmarc@office.example"
-```
-
-Linux, macOS:
-
-```console
-$ dig +short TXT office.example
-$ dig +short TXT _dmarc.office.example
-```
-
-Windows 11:
-
-```console
-PS> Resolve-DnsName -Type TXT _dmarc.office.example
-```
-
-## Protecting the path: DNSSEC, DANE and MTA-STS
-
-Linux, macOS:
-
-```console
-$ dig +short MX office.example
-10 mail.hoster.example.
-$ dig +short DS office.example
-$ dig +short TLSA _25._tcp.mail.hoster.example
+$ sw_vers -productVersion
 ```

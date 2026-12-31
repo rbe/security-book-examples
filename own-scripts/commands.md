@@ -5,7 +5,7 @@
 web, Debian 13:
 
 ```console
-$ ps -eo user,args | grep passwor[t]
+$ ps -eo user,args | grep passwor[d]
 root     /bin/sh /usr/local/bin/report.sh --password=secret
 ```
 
@@ -49,7 +49,6 @@ web, Debian 13, sh: [`/usr/local/bin/report.sh`](web/usr/local/bin/report.sh)
 web, Debian 13:
 
 ```console
-# apt install shellcheck curl
 # shellcheck /usr/local/bin/report.sh
 ```
 

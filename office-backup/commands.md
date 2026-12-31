@@ -2,7 +2,7 @@
 
 ## An account that can only read
 
-NAS, Debian 13, Samba:
+office server, Debian 13, Samba:
 
 ```text
 [backup]
@@ -14,7 +14,7 @@ NAS, Debian 13, Samba:
     browseable = no
 ```
 
-NAS, Debian 13, Samba:
+office server, Debian 13, Samba:
 
 ```console
 # useradd --system --shell /usr/sbin/nologin backup-reader
@@ -59,7 +59,20 @@ snapshot a902e6f7 saved
 # restic check --read-data-subset=5%
 ...
 no errors were found
-# restic forget --keep-within 90d --prune
+# restic forget --keep-within 90d --keep-within-monthly 1y --prune
+```
+
+## If the NAS is the file server
+
+Windows 11, restic:
+
+```console
+PS> $env:RESTIC_REPOSITORY = 'E:\backup'
+PS> net use \\nas\office /user:backup-reader *
+PS> restic backup \\nas\office
+PS> restic check --read-data-subset=5%
+PS> restic forget --keep-within 90d --keep-within-monthly 1y --prune
+PS> net use \\nas\office /delete
 ```
 
 ## Getting it back
