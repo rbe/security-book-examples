@@ -61,6 +61,12 @@ OpenBSD 8.0:
 Debian 13:
 
 ```console
+# apt install netcat-openbsd
+```
+
+Debian 13:
+
+```console
 $ nc -vz -w 3 192.168.10.10 8080
 nc: connect to 192.168.10.10 port 8080 (tcp) failed: Connection refused
 ```
@@ -98,4 +104,14 @@ Linux, macOS:
 
 ```console
 $ nc -l 127.0.0.1 8000
+```
+
+Windows 11:
+
+```console
+PS> $program = (Get-Process -Id $PID).Path
+PS> $exceptions = Get-NetFirewallApplicationFilter |
+      Where-Object Program -eq $program | Get-NetFirewallRule
+PS> $exceptions | Select-Object DisplayName, Profile, Action
+PS> $exceptions | Remove-NetFirewallRule
 ```

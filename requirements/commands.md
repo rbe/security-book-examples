@@ -1,4 +1,4 @@
-# Requirements for Larger Projects
+# Which Rules Apply
 
 ## Grundschutz++: a cycle to look things up in
 

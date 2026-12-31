@@ -13,20 +13,20 @@ $ echo 'Invoice: 900 Euro' | sha256sum
 
 ## Digital signature: origin and integrity
 
-Debian 13, signify:
+Debian 13, signify-openbsd:
 
 ```console
-$ signify -G -p jonas.pub -s jonas.sec
-$ signify -S -s jonas.sec -m invoice.txt
-$ signify -V -p jonas.pub -m invoice.txt
+$ signify-openbsd -G -p jonas.pub -s jonas.sec
+$ signify-openbsd -S -s jonas.sec -m invoice.txt
+$ signify-openbsd -V -p jonas.pub -m invoice.txt
 Signature Verified
 ```
 
-Debian 13, signify:
+Debian 13, signify-openbsd:
 
 ```console
-$ signify -V -p jonas.pub -m invoice.txt
-signify: signature verification failed
+$ signify-openbsd -V -p jonas.pub -m invoice.txt
+signify-openbsd: signature verification failed
 ```
 
 ## Looking at a certificate

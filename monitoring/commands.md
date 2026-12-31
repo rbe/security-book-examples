@@ -44,13 +44,12 @@ fw, OpenBSD 8.0, pf:
 
 ```text
 logzone = "vio3"
-admin   = "10.10.10.10"
 loghost = "10.10.50.20"
 
 antispoof log quick for { $lan $guest $dmz $logzone }
 
 # --- To the log zone ---
-pass in on { $lan $guest $dmz } inet proto tcp to $loghost port 514 # (9)
+pass in on { $lan $dmz } inet proto tcp to $loghost port 514        # (9)
 pass in on $lan inet proto tcp from $admin to $loghost port 22      # (14)
 ```
 
@@ -60,6 +59,19 @@ loghost, Debian 13:
 
 ```console
 # find /var/log/remote -mindepth 1 -maxdepth 1 -type d ! -newermt "$(date +%F)"
+```
+
+## How long to keep it on the collection point
+
+loghost, Debian 13: [`/etc/cron.daily/delete-logs`](loghost/etc/cron.daily/delete-logs)
+
+loghost, Debian 13:
+
+```console
+# touch -d '92 days ago' /var/log/remote/10.10.30.10/old.log
+# touch -d yesterday /var/log/remote/10.10.30.10/new.log
+# /etc/cron.daily/delete-logs
+# ls /var/log/remote/10.10.30.10/
 ```
 
 ## A rule of your own
@@ -142,6 +154,10 @@ loghost, Debian 13, OpenSMTPD:
 table access file:/etc/smtpd-access
 action "relay" relay host smtp+tls://office@mail.provider.example:587 auth <access>
 ```
+
+## Two more alarms: backup and administrators
+
+accounts, Debian 13, rsyslog: [`/etc/rsyslog.d/80-samba.conf`](accounts/etc/rsyslog.d/80-samba.conf)
 
 ## The daily proof that the way still works
 

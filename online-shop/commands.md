@@ -43,7 +43,6 @@ web, Debian 13, Python: [`/home/registry/registry.py`](web/home/registry/registr
 web, Debian 13:
 
 ```console
-web# apt install curl openssl python3
 web# useradd -m -s /bin/bash registry
 web# useradd -m -s /bin/bash shop
 web# chmod 700 /home/registry /home/shop

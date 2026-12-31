@@ -5,7 +5,7 @@
 fw, OpenBSD 8.0, pf:
 
 ```text
-pass in on vio0 inet proto tcp from 10.10.10.0/24 to 10.10.30.10 port 22
+pass in on vio0 inet proto tcp from 10.10.10.10 to 10.10.30.10 port 22
 ```
 
 ## The last matching rule wins
@@ -127,6 +127,27 @@ admin, Debian 13, nmap:
 # nmap -n -Pn -sS --reason -p 22 10.10.20.10
 ```
 
+admin, Debian 13, nmap:
+
+```console
+# ip addr add 10.10.10.77/24 dev ens18
+# nmap -n -Pn -sS -S 10.10.10.77 -e ens18 -p 22,3000 10.10.30.10
+# nmap -n -Pn -sS -S 10.10.10.77 -e ens18 -p 22 10.10.10.1
+# ip addr del 10.10.10.77/24 dev ens18
+```
+
+## Attaching OpenBSD to the line
+
+fw, OpenBSD 8.0: [`/etc/hostname.vio3`](fw/etc/hostname.vio3)
+
+fw, OpenBSD 8.0: [`/etc/hostname.pppoe0`](fw/etc/hostname.pppoe0)
+
+fw, OpenBSD 8.0, pf:
+
+```text
+match on pppoe0 scrub (max-mss 1440)
+```
+
 ## Translating addresses
 
 fw, OpenBSD 8.0, pf:
@@ -229,7 +250,7 @@ fw, OpenBSD 8.0, pf:
 mail = "198.51.100.1"        # mail server of your provider
 table <internal> const { 10/8, 172.16/12, 192.168/16 }
 
-# --- LAN ins Internet ---
+# --- LAN to the internet ---
 pass in on $lan inet proto { tcp udp } from $lan:network to ($lan) port 53       # (21)
 pass in on $lan inet proto udp from $lan:network to ($lan) port 123              # (22)
 pass in on $lan inet proto tcp from $lan:network to ! <internal> port { 80 443 } # (23)
@@ -290,19 +311,62 @@ fw, OpenBSD 8.0, pf:
 # pfctl -t updates -T replace deb.debian.org security.debian.org
 ```
 
+fw/web:
+
+```console
+fw# pfctl -t updates -T show
+web$ dig +short deb.debian.org
+```
+
+## Rules for a guest Wi-Fi
+
+fw, OpenBSD 8.0: [`/etc/hostname.vlan20`](fw/etc/hostname.vlan20)
+
+fw, OpenBSD 8.0, pf:
+
+```text
+pass in quick on $guest inet proto { tcp udp } from $guest:network to ($guest) port 53 # (28)
+pass in quick on $guest inet proto udp from any port 68 to any port 67                 # (29)
+block in log quick on $guest inet from any to <internal>
+pass in on $guest inet proto tcp from $guest:network to any port { 80 443 }            # (30)
+pass in on $guest inet proto udp from $guest:network to any port 443                   # (31)
+```
+
+Debian 13, nftables:
+
+```text
+    # input
+    # (28)
+    iifname $guest ip daddr 10.10.20.1 meta l4proto { tcp, udp } th dport 53 accept
+    # (29)
+    iifname $guest udp sport 68 udp dport 67 accept
+```
+
+Debian 13, nftables:
+
+```text
+    # forward
+# (30)
+    iifname $guest oifname $outside tcp dport { 80, 443 } accept
+# (31)
+    iifname $guest oifname $outside udp dport 443 accept
+```
+
 ## What is different with IPv6
 
 fw, OpenBSD 8.0, pf:
 
 ```text
 web6 = "fd10:10:30::10"
+admin6 = "fd10:10:10::10"
 
 # Find neighbors: nothing works without this line
 pass inet6 proto icmp6 icmp6-type { neighbrsol neighbradv }
 pass in inet6 proto icmp6 to self icmp6-type echoreq
 
-pass in on $lan  inet6 proto tcp from $lan:network  to ($lan) port 22         # (1)
-pass in on $lan  inet6 proto tcp from $lan:network  to $web6 port { 22 3000 } # (3, 4)
+pass in on $lan  inet6 proto tcp from $admin6 to ($lan) port 22               # (1)
+pass in on $lan  inet6 proto tcp from $admin6 to $web6 port 22                # (3)
+pass in on $lan  inet6 proto tcp from $lan:network to $web6 port 3000         # (4)
 pass in on $guest inet6 proto tcp from $guest:network to $web6 port 3000      # (5)
 pass out inet6
 ```
@@ -320,14 +384,15 @@ Debian 13, nftables:
     # input
     icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, echo-request } accept
     # (1)
-    iifname $lan ip6 saddr fd10:10:10::/64 ip6 daddr fd10:10:10::1 tcp dport 22 accept
+    iifname $lan ip6 saddr fd10:10:10::10 ip6 daddr fd10:10:10::1 tcp dport 22 accept
 ```
 
 Debian 13, nftables:
 
 ```text
     # forward
-    iifname $lan  ip6 saddr fd10:10:10::/64 ip6 daddr fd10:10:30::10 tcp dport { 22, 3000 } accept
+    iifname $lan  ip6 saddr fd10:10:10::10 ip6 daddr fd10:10:30::10 tcp dport 22 accept
+    iifname $lan  ip6 saddr fd10:10:10::/64 ip6 daddr fd10:10:30::10 tcp dport 3000 accept
     iifname $guest ip6 saddr fd10:10:20::/64 ip6 daddr fd10:10:30::10 tcp dport 3000 accept
 ```
 
@@ -336,5 +401,5 @@ Debian 13, nftables:
 fw, OpenBSD 8.0, pf:
 
 ```text
-pass in on $lan inet proto tcp from $lan:network to 10.10.20.10 port 22  # (6)
+pass in on $lan inet proto tcp from $admin to 10.10.20.10 port 22        # (6)
 ```

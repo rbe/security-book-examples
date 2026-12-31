@@ -29,6 +29,10 @@ Windows 11:
 PS> Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
 PS> New-NetFirewallRule -DisplayName "SSH from Jonas" -Direction Inbound `
       -Protocol TCP -LocalPort 22 -RemoteAddress 192.168.10.20 -Action Allow
+PS> New-NetFirewallRule -DisplayName "Ping" -Direction Inbound `
+      -Protocol ICMPv4 -IcmpType 8 -Action Allow
+PS> New-NetFirewallRule -DisplayName "Ping, IPv6" -Direction Inbound `
+      -Protocol ICMPv6 -IcmpType 128 -Action Allow
 ```
 
 Windows 11:
@@ -49,6 +53,23 @@ PS> Set-NetFirewallProfile -All -LogBlocked True
 ```
 
 ## What pays off on every Windows workplace
+
+Windows 11:
+
+```console
+PS> $ports = '139', '445', '3389', '5985', '5986'
+PS> $doors = Get-NetFirewallPortFilter -Protocol TCP |
+      Where-Object { $_.LocalPort | Where-Object { $_ -in $ports } } |
+      Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' }
+PS> $doors | Select-Object DisplayName, Enabled, Profile
+PS> $doors | Set-NetFirewallRule -RemoteAddress 192.168.10.20
+```
+
+Windows 11, nmap:
+
+```console
+PS> nmap -Pn -p 139,445,3389,5985,5986 ADDRESS
+```
 
 Windows 11:
 

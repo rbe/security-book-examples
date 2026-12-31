@@ -44,7 +44,6 @@ Debian 13:
 Debian 13:
 
 ```console
-# apt install lynis
 # lynis audit system --quick
 ```
 
@@ -90,7 +89,6 @@ Debian 13, nftables:
 Debian 13, Samba:
 
 ```console
-# apt install samba smbclient
 # groupadd office
 # groupadd p-north
 # groupadd p-south
@@ -111,6 +109,7 @@ Debian 13, Samba:
 # smbpasswd -a jonas
 # smbpasswd -a mira
 # testparm -s
+# systemctl enable smbd
 # systemctl restart smbd
 ```
 

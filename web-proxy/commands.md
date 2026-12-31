@@ -14,7 +14,7 @@ proxy, Debian 13:
 
 ```console
 proxy# apt update
-proxy# apt install apache2-utils clamav-daemon clamdscan \
+proxy# apt install clamav-daemon clamdscan \
     squid-openssl c-icap libc-icap-mod-virus-scan
 proxy# systemctl disable --now squid c-icap
 proxy$ podman pull ghcr.io/coreruleset/coraza-crs:4.25-caddy-alpine-lts
@@ -27,7 +27,6 @@ proxy$ podman pull quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
 fw, OpenBSD 8.0, pf:
 
 ```text
-admin = "10.10.10.10"
 proxy = "10.10.30.20"
 
 # --- To the web proxy ---
@@ -57,15 +56,19 @@ openssl x509 -req -in proxy.csr -CA ca.pem -CAkey ca.key -CAcreateserial \
     -days 300 -extfile names -out proxy.pem
 ```
 
-## Step 4: The headers
+## Step 4: The headers for the application
 
 proxy, Debian 13, nginx: [`/etc/nginx/lab/headers.conf`](proxy/etc/nginx/lab/headers.conf)
 
-## Step 5: The proxy
+## Step 5: What the proxy adds to the answers
+
+proxy, Debian 13, nginx: [`/etc/nginx/lab/answers.conf`](proxy/etc/nginx/lab/answers.conf)
+
+## Step 6: The proxy
 
 proxy, Debian 13, nginx: [`/etc/nginx/conf.d/shop.conf`](proxy/etc/nginx/conf.d/shop.conf)
 
-## Step 6: Closing the way past
+## Step 7: Closing the way past
 
 web, Debian 13, nftables:
 

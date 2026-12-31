@@ -74,7 +74,7 @@ fw, OpenBSD 8.0, pf:
 table <guessers> persist
 block in log quick from <guessers>
 
-pass in log on egress inet proto tcp to (egress) port 22 \
+pass in log on egress inet proto tcp to (egress) port 2222 rdr-to $web \
     keep state (max-src-conn 10, max-src-conn-rate 5/60, \
                 overload <guessers> flush global)
 ```
@@ -102,8 +102,9 @@ Debian 13, nftables:
 Debian 13, nftables:
 
 ```text
-    # input, before the rule that allows SSH
-    tcp dport 22 ct state new add @attempts { ip saddr limit rate over 5/minute } \
+    # forward, before the line with "ct status dnat accept"
+    ip daddr $web tcp dport 2222 ct state new \
+        add @attempts { ip saddr limit rate over 5/minute } \
         add @guessers { ip saddr } drop
 ```
 

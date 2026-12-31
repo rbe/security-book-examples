@@ -2,7 +2,7 @@
 Description=Juice Shop
 
 [Container]
-Image=docker.io/bkimminich/juice-shop
+Image=docker.io/bkimminich/juice-shop:v20.5.0
 PublishPort=10.10.30.10:3000:3000
 DropCapability=all
 NoNewPrivileges=true

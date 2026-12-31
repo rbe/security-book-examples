@@ -1,0 +1,8 @@
+#!/bin/sh
+# Deletes logs older than 90 days. "touch /etc/keep-logs" stops it during an incident
+[ -e /etc/keep-logs ] && exit 0
+find /var/log/remote -type f -mtime +90 -delete
+# alarm.log is one long file: keep the lines of the last 90 days
+oldest=$(date -d '90 days ago' +%F)
+alarms=$(awk -v oldest="$oldest" '$0 >= oldest' /var/log/alarm.log) || exit
+echo "$alarms" > /var/log/alarm.log

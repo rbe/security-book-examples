@@ -85,6 +85,31 @@ Debian 13, nmap:
 $ nmap --script-help ssl-enum-ciphers
 ```
 
+## The second address: IPv6
+
+Debian 13:
+
+```console
+$ ping -c 2 ff02::1%ens18
+$ ip -6 neigh
+fe80::3e37:12ff:fe5a:e91 dev ens18 lladdr 3c:37:12:5a:0e:91 DELAY
+fe80::1a66:daff:fe7c:19d4 dev ens18 lladdr 18:66:da:7c:19:d4 DELAY
+fe80::21b:a9ff:fec4:26f dev ens18 lladdr 00:1b:a9:c4:02:6f DELAY
+```
+
+Debian 13, nmap:
+
+```console
+# nmap --reason -p 22,445 192.168.10.10
+PORT    STATE    SERVICE      REASON
+22/tcp  open     ssh          syn-ack ttl 64
+445/tcp filtered microsoft-ds no-response
+# nmap -6 --reason -p 22,445 2001:db8:10::10
+PORT    STATE SERVICE      REASON
+22/tcp  open  ssh          syn-ack ttl 64
+445/tcp open  microsoft-ds syn-ack ttl 64
+```
+
 ## From the scan to the inventory
 
 Debian 13, nmap:

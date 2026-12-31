@@ -98,14 +98,24 @@ Debian 13:
 # apt update && apt full-upgrade
 # apt install nmap ndiff tcpdump tshark podman curl netcat-openbsd openssl \
     gnupg signify-openbsd git wireguard-tools rsync rsyslog \
-    sudo lynis nginx
-# systemctl disable --now nginx
+    sudo lynis nginx samba smbclient shellcheck conntrack \
+    unattended-upgrades debsecan ipset suricata apache2-utils \
+    restic jq bind9-dnsutils
+# for s in nginx smbd nmbd winbind samba-ad-dc suricata exim4; do systemctl disable --now $s; done
 ```
 
 Debian 13, Podman:
 
 ```console
-$ podman pull docker.io/bkimminich/juice-shop
+$ podman pull docker.io/bkimminich/juice-shop:v20.5.0
+$ podman pull ghcr.io/zaproxy/zaproxy:stable
+```
+
+Debian 13:
+
+```console
+# git clone https://github.com/rbe/security-book-examples \
+    /opt/security-book-examples
 ```
 
 Proxmox VE:
@@ -145,11 +155,11 @@ admin, Debian 13:
 web, Debian 13, Podman:
 
 ```console
-$ podman run -d --name juice -p 10.10.30.10:3000:3000 docker.io/bkimminich/juice-shop
+$ podman run -d --name juice -p 10.10.30.10:3000:3000 docker.io/bkimminich/juice-shop:v20.5.0
 $ podman ps
 ```
 
-admin, Debian 13:
+web, Debian 13:
 
 ```console
 $ curl -sI http://10.10.30.10:3000 | head -1
