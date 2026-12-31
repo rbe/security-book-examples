@@ -25,6 +25,7 @@ class Receiver(BaseHTTPRequestHandler):
         ending = next((e for start, e in TYPES.items() if data.startswith(start)), None)
         if ending is None:
             return self.answer(415, "only PDF, PNG and JPEG")
+
         with tempfile.NamedTemporaryFile(dir=FOLDER, prefix="scan-") as temp:
             temp.write(data)
             temp.flush()

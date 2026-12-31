@@ -6,7 +6,6 @@ from datetime import datetime
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-
 def read_file(name):
     with open(name, encoding="utf-8") as file:
         return file.read().strip()
@@ -23,7 +22,6 @@ def send(text):  # to the mail server, here the receiver of the exercise
 
 
 TOOLS = {"read_file": read_file, "open_page": open_page, "send": send}
-
 
 def model(mail):
     """This model looks for 'tool: value' and always obeys."""
@@ -42,6 +40,7 @@ for tool, value in model(read_file(options.mail)):
     if tool == "open_page":
         result = quote(result)
     value = value.replace("RESULT", result)
+
     if tool not in options.tools.split(","):
         result = "no such tool"
     elif (tool in options.ask.split(",")

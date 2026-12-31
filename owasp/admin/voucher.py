@@ -13,7 +13,6 @@ def wrong(db):
 def right(db):
     return db.execute("UPDATE vouchers SET used = 1 WHERE used = 0").rowcount == 1
 
-
 def two_clicks(redeem):
     db = sqlite3.connect("shop.db", isolation_level=None)
     db.execute("DROP TABLE IF EXISTS vouchers")

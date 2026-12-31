@@ -9,6 +9,7 @@ spec:
   securityContext:
     runAsNonRoot: true
     seccompProfile: {type: RuntimeDefault}
+
   containers:
   - name: web
     image: docker.io/nginxinc/nginx-unprivileged:alpine

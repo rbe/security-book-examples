@@ -44,6 +44,7 @@ class Page(BaseHTTPRequestHandler):
             return self.reply(405, "Only with POST") if "post" in on else self.approve()
         if self.path != "/":
             return self.reply(404, "Not found")
+
         show = html.escape if "escape" in on else str
         text = (
             "<!DOCTYPE html><title>Test page</title>"

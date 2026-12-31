@@ -30,7 +30,11 @@ vpn_students   = "vlan210"
 users          = "{ vlan110 vlan120 vlan130 vlan140 vlan200 vlan210 }"
 proxy          = "10.20.150.10"
 database       = "10.20.160.10"
+```
 
+fw, OpenBSD 8.0, pf:
+
+```text
 table <core>    const { 10.20.110.0/24, 10.20.160.0/24, 10.20.170.0/24, 10.20.190.0/24 }
 table <labs>  const { 10.20.130.0/24, 10.20.140.0/24 }
 table <blocked> persist
@@ -40,7 +44,11 @@ set skip on lo
 block log all
 antispoof log quick for { vlan110 vlan120 vlan130 vlan140 vlan150 vlan160 vlan170 vlan180 vlan190 vlan200 vlan210 }
 block in log quick from <blocked>
+```
 
+fw, OpenBSD 8.0, pf:
+
+```text
 # --- Stage 1: central borders, on the way in ---
 # No user network ever reaches the core
 block in log quick on $users inet from any to <core>
@@ -55,7 +63,11 @@ pass in on { $informatics $vpn_staff } inet proto tcp to <labs>      # (12)
 
 # The management zone may administer
 pass in on $management inet proto tcp to any port 22                 # (13)
+```
 
+fw, OpenBSD 8.0, pf:
+
+```text
 # --- Stage 2: on the way out ---
 pass out inet
 block out log on $institutes inet
