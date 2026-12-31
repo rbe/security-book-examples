@@ -18,7 +18,11 @@ iface vmbr10 inet manual
         bridge-fd 0
         post-up sysctl -w net.ipv6.conf.vmbr10.disable_ipv6=1
 # Lab: LAN
+```
 
+Proxmox VE:
+
+```text
 auto vmbr20
 iface vmbr20 inet manual
         bridge-ports none

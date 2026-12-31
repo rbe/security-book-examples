@@ -18,6 +18,7 @@ write_files:
   - path: /etc/ssh/sshd_config.d/10-rental.conf
     content: |
       PermitRootLogin no
+
   - path: /etc/nftables.conf
     permissions: "0755"
     content: |
@@ -32,6 +33,7 @@ write_files:
           icmpv6 type { echo-request, nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
           tcp dport 22 accept
         }
+
         chain output {
           type filter hook output priority filter; policy accept;
           ip daddr 169.254.169.254 meta skuid != 0 counter reject

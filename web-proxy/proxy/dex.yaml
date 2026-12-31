@@ -10,6 +10,7 @@ staticClients:
     name: Webproxy
     secret: SECRET_1
     redirectURIs: ['https://shop.lab.example/oauth2/callback']
+
 enablePasswordDB: true
 staticPasswords:
   - email: mira@lab.example

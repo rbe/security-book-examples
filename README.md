@@ -12,6 +12,8 @@ Please report mistakes there: a change made here is lost with the next export.
 The files are made for the lab of the book. Some are wrong on purpose, because an exercise looks for the
 mistake. Read the chapter before you use one anywhere else.
 
+The code has the [MIT license](LICENSE).
+
 | Chapter | Files |
 |---|---|
 | [Network and Command Line](network-and-command-line/commands.md) |  |
