@@ -58,7 +58,7 @@ Windows 11:
 
 ```console
 PS> $ports = '139', '445', '3389', '5985', '5986'
-PS> $doors = Get-NetFirewallPortFilter -Protocol TCP |
+PS> $doors = Get-NetFirewallPortFilter -Protocol TCP, UDP |
       Where-Object { $_.LocalPort | Where-Object { $_ -in $ports } } |
       Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' }
 PS> $doors | Select-Object DisplayName, Enabled, Profile
